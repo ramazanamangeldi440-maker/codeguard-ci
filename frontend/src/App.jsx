@@ -1,4 +1,4 @@
-
+import GitHubRuns from "./GitHubRuns";
 import { useEffect, useState } from "react";
 import {
   ShieldCheck, ShieldAlert, ScanSearch,
@@ -120,6 +120,7 @@ function App() {
           <a href="#scanner"><ShieldCheck /> Static Analysis</a>
           <a href="#results"><Bug /> Findings</a>
           <a href="#history"><History /> Scan History</a>
+          <a href="#github">GitHub CI/CD</a>
         </nav>
 
         <div className="sidebar-bottom">
@@ -321,7 +322,7 @@ function App() {
             </table>
           </div>
         </section>
-
+<GitHubRuns />
         <footer>CodeGuard CI — Automated Code Security</footer>
       </main>
     </div>

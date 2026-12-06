@@ -370,3 +370,49 @@ footer {
     padding: 16px;
   }
 }
+
+#github {
+  margin-bottom: 20px;
+}
+
+#github h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.github-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.github-stats > div {
+  background: #0b1424;
+  border: 1px solid #243044;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.github-stats small {
+  color: #94a3b8;
+}
+
+.github-link {
+  color: #38bdf8;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.github-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .github-stats {
+    grid-template-columns: 1fr;
+  }
+}
