@@ -118,4 +118,76 @@ jobs:
         with:
           name: codeguard-frontend
           path: frontend/dist/
+  deploy:
+    name: Docker Deploy and Smoke Test
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Start Docker containers
+        run: |
+          mkdir -p reports
+          docker compose up --build -d
+
+      - name: Check Backend health
+        run: |
+          curl --fail --retry 20 \
+            --retry-connrefused --retry-delay 3 \
+            http://127.0.0.1:8000/api/health
+
+      - name: Check Frontend
+        run: |
+          curl --fail --retry 10 \
+            --retry-connrefused --retry-delay 3 \
+            http://127.0.0.1:5173/
+
+      - name: Test static analysis API
+        run: |
+          python3 - <<'PY'
+          import json
+          import urllib.request
+
+          tests = [
+              ("demo/safe_code.py", "PASSED"),
+              ("demo/vulnerable_code.py", "FAILED"),
+          ]
+
+          for target, expected in tests:
+              request = urllib.request.Request(
+                  "http://127.0.0.1:8000/api/scan",
+                  data=json.dumps(
+                      {"target": target}
+                  ).encode(),
+                  headers={
+                      "Content-Type": "application/json"
+                  },
+                  method="POST",
+              )
+
+              with urllib.request.urlopen(
+                  request, timeout=330
+              ) as response:
+                  result = json.load(response)
+
+              print(target, result["status"])
+              assert result["status"] == expected
+
+          print("All smoke tests passed")
+          PY
+
+      - name: Show Docker status
+        if: always()
+        run: docker compose ps -a
+
+      - name: Show Docker logs
+        if: always()
+        run: docker compose logs --tail=100
+
+      - name: Stop test containers
+        if: always()
+        run: docker compose down
 

@@ -1,6 +1,6 @@
-
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -103,7 +103,16 @@ def scan(target="demo"):
             *docker_files,
         ],
     }
-
+    if os.getenv("CODEGUARD_SEMGREP"):
+        commands["semgrep"] = [
+            os.environ["CODEGUARD_SEMGREP"],
+            "scan",
+            "--config", "p/python",
+            "--no-git-ignore",
+            "--metrics=off",
+            "--json", "--error", "--strict",
+            *local_files,
+        ]
     results = []
 
     for name, command in commands.items():
