@@ -133,17 +133,26 @@ jobs:
           mkdir -p reports
           docker compose up --build -d
 
+      
       - name: Check Backend health
         run: |
-          curl --fail --retry 20 \
-            --retry-connrefused --retry-delay 3 \
+          curl --fail --retry 30 \
+            --retry-all-errors \
+            --retry-delay 3 \
+            --connect-timeout 5 \
+            --max-time 10 \
             http://127.0.0.1:8000/api/health
 
+      
       - name: Check Frontend
         run: |
-          curl --fail --retry 10 \
-            --retry-connrefused --retry-delay 3 \
+          curl --fail --retry 30 \
+            --retry-all-errors \
+            --retry-delay 3 \
+            --connect-timeout 5 \
+            --max-time 10 \
             http://127.0.0.1:5173/
+
 
       - name: Test static analysis API
         run: |
